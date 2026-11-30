@@ -49,7 +49,7 @@ def process_in_background(input_path, output_dir, thickness, pixel_width, strain
         if run_wrinkle:
             log("Computing wrinkle adhesion energy...")
             stem = f"{input_path.stem}_wrinkle"
-            results = wrinkle_compute_energies(profiles, LENGTH, thickness, strain, r2_threshold)
+            results = wrinkle_compute_energies(profiles, LENGTH, thickness, strain, r2_threshold, pixel_width=pixel_width)
             wrinkle_write_results(results, output_dir, stem, LENGTH, thickness, strain)
             log("Detecting outliers...")
             pruned = prune_outliers(results, WRINKLE_AE_THRESHOLD, log_callback=log)
@@ -61,7 +61,7 @@ def process_in_background(input_path, output_dir, thickness, pixel_width, strain
         if run_fracture:
             log("Computing fracture mechanics adhesion energy...")
             stem = f"{input_path.stem}_fracture"
-            results = fracture_compute_energies(profiles, thickness)
+            results = fracture_compute_energies(profiles, thickness, pixel_width=pixel_width)
             fracture_write_results(results, output_dir, stem, thickness)
             log("Detecting outliers...")
             ae_threshold = np.mean([r['Adhesion energy'] for r in results]) * 4

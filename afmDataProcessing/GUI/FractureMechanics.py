@@ -20,18 +20,27 @@ def adhesion(thickness, wvlength, amplitude):
     return adhesion_energy,aEnergy_1stTerm, aEnergy_2ndTerm,aEnergy_3rdTerm
 
 
-def compute_energies(profiles, thickness):
+def compute_energies(profiles, thickness, pixel_width=None):
     results = []
     for profile in profiles:
         amp = profile['A']
         lam = profile['wavelength']
         adhesionE = adhesion(thickness, lam, amp) #returns [adhesion energy, first term, second term, third term]
-        results.append({'A':amp, "wavelength":lam, "Adhesion energy":adhesionE[0] ,"length terms":adhesionE[1], "R2":profile['R2']})
+        results.append({
+            'row_index': profile['row_index'],
+            'A': amp,
+            "wavelength": lam,
+            "Adhesion energy": adhesionE[0],
+            "length terms": adhesionE[1],
+            "R2": profile['R2'],
+            'params': profile['params'],
+            'pixel_width': pixel_width,
+        })
     return results
 
 def fit_data_energy(data_matrix, pixel_width, thickness, progress_callback=None, log_callback=print):
     profiles = fit_profiles(data_matrix, pixel_width, progress_callback=progress_callback, log_callback=log_callback)
-    return compute_energies(profiles, thickness)
+    return compute_energies(profiles, thickness, pixel_width=pixel_width)
 
 def write_results(results, output_dir, input_file_stem, thickness):
     if not results:

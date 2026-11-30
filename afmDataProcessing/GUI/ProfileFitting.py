@@ -91,6 +91,7 @@ def fit_profiles(data_matrix, pixel_width, progress_callback=None, log_callback=
             R2 = 1 - SS_res / SS_tot
 
             profiles.append({
+                'row_index': i,
                 'A': amp,
                 'wavelength': lam,
                 'R2': R2,

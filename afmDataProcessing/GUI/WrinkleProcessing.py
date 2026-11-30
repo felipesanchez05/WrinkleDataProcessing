@@ -26,7 +26,7 @@ def adhesion(length, thickness, wvlength, amplitude, strain):
     return adhesion_energy,aEnergy_1stTerm, aEnergy_2ndTerm,aEnergy_3rdTerm
 
 
-def compute_energies(profiles, length, thickness, strain, r2_threshold=0.88):
+def compute_energies(profiles, length, thickness, strain, r2_threshold=0.88, pixel_width=None):
     """
     Function takes as input the fitted profile paramters from curve fitting to compute adhesion energy
     Profiles input is a list of dictionaries
@@ -37,7 +37,16 @@ def compute_energies(profiles, length, thickness, strain, r2_threshold=0.88):
         lam = profile['wavelength'] #set variable to wavelength value
         adhesionE = adhesion(length, thickness, lam, amp, strain) #returns [adhesion energy, first term, second term, third term]
         if profile['R2'] > r2_threshold:
-            results.append({'A':amp, "wavelength":lam, "Adhesion energy":adhesionE[0] ,"length terms":adhesionE[1], "R2":profile['R2']}) #add calculated value to results list
+            results.append({
+                'row_index': profile['row_index'],
+                'A': amp,
+                "wavelength": lam,
+                "Adhesion energy": adhesionE[0],
+                "length terms": adhesionE[1],
+                "R2": profile['R2'],
+                'params': profile['params'],
+                'pixel_width': pixel_width,
+            }) #add calculated value to results list
     return results
 
 def fit_data_energy(data_matrix, pixel_width, length, thickness, strain, r2_threshold=0.88, progress_callback=None, log_callback=print):
@@ -45,7 +54,7 @@ def fit_data_energy(data_matrix, pixel_width, length, thickness, strain, r2_thre
     Defines a function that calls the fit_profiles function from ProfileFititng file to fit profiles in data matrix to peacewise function
     """
     profiles = fit_profiles(data_matrix, pixel_width, progress_callback=progress_callback, log_callback=log_callback)
-    return compute_energies(profiles, length, thickness, strain, r2_threshold)
+    return compute_energies(profiles, length, thickness, strain, r2_threshold, pixel_width=pixel_width)
 
 def write_results(results, output_dir, input_file_stem, length, thickness, strain):
     """
